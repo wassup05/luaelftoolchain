@@ -8,6 +8,7 @@
 #include <errno.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdio.h>
 #include <string.h>
 
 #include <fcntl.h>
@@ -18,6 +19,10 @@
 
 #include <libelf.h>
 #include <gelf.h>
+
+#if defined(__FreeBSD__) || defined(__NetBSD__) || defined(__OpenBSD__) || defined(__DragonFly__) || defined(__bsdi__)
+    #define CAPABILITIES
+#endif
 
 #define MT_PREFIX "elftoolchain."
 #define ELF_MT       MT_PREFIX "Elf"
@@ -239,15 +244,15 @@ static const struct KV em_constants[] = {
 	{ EM_386, "386" },
 	{ EM_68K, "68K" },
 	{ EM_88K, "88K" },
-	{ EM_486, "486" },
+	// { EM_486, "486" },
 	{ EM_IAMCU, "IAMCU" },
 	{ EM_860, "860" },
 	{ EM_MIPS, "MIPS" },
 	{ EM_S370, "S370" },
 	{ EM_MIPS_RS3_LE, "MIPS_RS3_LE" },
-	{ EM_RS6000, "RS6000" },
+	// { EM_RS6000, "RS6000" },
 	{ EM_PARISC, "PARISC" },
-	{ EM_NCUBE, "NCUBE" },
+	// { EM_NCUBE, "NCUBE" },
 	{ EM_VPP500, "VPP500" },
 	{ EM_SPARC32PLUS, "SPARC32PLUS" },
 	{ EM_960, "960" },
@@ -310,7 +315,7 @@ static const struct KV em_constants[] = {
 	{ EM_MN10300, "MN10300" },
 	{ EM_MN10200, "MN10200" },
 	{ EM_PJ, "PJ" },
-	{ EM_OR1K, "OR1K" },
+	// { EM_OR1K, "OR1K" },
 	{ EM_OPENRISC, "OPENRISC" },
 	{ EM_ARC_A5, "ARC_A5" },
 	{ EM_XTENSA, "XTENSA" },
@@ -339,7 +344,7 @@ static const struct KV em_constants[] = {
 	{ EM_TILEGX, "TILEGX" },
 	{ EM_Z80, "Z80" },
 	{ EM_RISCV, "RISCV" },
-	{ EM_ALPHA_EXP, "ALPHA_EXP" },
+	// { EM_ALPHA_EXP, "ALPHA_EXP" },
 	{ 0, NULL }
 };
 
@@ -441,28 +446,28 @@ static const struct KV sht_constants[] = {
 	{ SHT_PREINIT_ARRAY, "PREINIT_ARRAY" },
 	{ SHT_GROUP, "GROUP" },
 	{ SHT_SYMTAB_SHNDX, "SYMTAB_SHNDX" },
-	{ SHT_GNU_INCREMENTAL_INPUTS, "GNU_INCREMENTAL_INPUTS" },
-	{ SHT_SUNW_dof, "SUNW_dof" },
+	// { SHT_GNU_INCREMENTAL_INPUTS, "GNU_INCREMENTAL_INPUTS" },
+	// { SHT_SUNW_dof, "SUNW_dof" },
 	{ SHT_GNU_ATTRIBUTES, "GNU_ATTRIBUTES" },
-	{ SHT_SUNW_cap, "SUNW_cap" },
-	{ SHT_SUNW_SIGNATURE, "SUNW_SIGNATURE" },
+	// { SHT_SUNW_cap, "SUNW_cap" },
+	// { SHT_SUNW_SIGNATURE, "SUNW_SIGNATURE" },
 	{ SHT_GNU_HASH, "GNU_HASH" },
 	{ SHT_GNU_LIBLIST, "GNU_LIBLIST" },
 	{ SHT_SUNW_move, "SUNW_move" },
 	{ SHT_SUNW_COMDAT, "SUNW_COMDAT" },
 	{ SHT_SUNW_syminfo, "SUNW_syminfo" },
-	{ SHT_SUNW_verdef, "SUNW_verdef" },
+	// { SHT_SUNW_verdef, "SUNW_verdef" },
 	{ SHT_GNU_verdef, "GNU_verdef" },
-	{ SHT_SUNW_verneed, "SUNW_verneed" },
+	// { SHT_SUNW_verneed, "SUNW_verneed" },
 	{ SHT_GNU_verneed, "GNU_verneed" },
-	{ SHT_SUNW_versym, "SUNW_versym" },
+	// { SHT_SUNW_versym, "SUNW_versym" },
 	{ SHT_GNU_versym, "GNU_versym" },
-	{ SHT_AMD64_UNWIND, "AMD64_UNWIND" },
+	// { SHT_AMD64_UNWIND, "AMD64_UNWIND" },
 	{ SHT_ARM_EXIDX, "ARM_EXIDX" },
 	{ SHT_ARM_PREEMPTMAP, "ARM_PREEMPTMAP" },
 	{ SHT_ARM_ATTRIBUTES, "ARM_ATTRIBUTES" },
-	{ SHT_ARM_DEBUGOVERLAY, "ARM_DEBUGOVERLAY" },
-	{ SHT_ARM_OVERLAYSECTION, "ARM_OVERLAYSECTION" },
+	// { SHT_ARM_DEBUGOVERLAY, "ARM_DEBUGOVERLAY" },
+	// { SHT_ARM_OVERLAYSECTION, "ARM_OVERLAYSECTION" },
 	{ SHT_MIPS_REGINFO, "MIPS_REGINFO" },
 	{ SHT_MIPS_OPTIONS, "MIPS_OPTIONS" },
 	{ SHT_MIPS_DWARF, "MIPS_DWARF" },
@@ -506,9 +511,9 @@ static const struct KV stv_constants[] = {
 	{ STV_INTERNAL, "INTERNAL" },
 	{ STV_HIDDEN, "HIDDEN" },
 	{ STV_PROTECTED, "PROTECTED" },
-	{ STV_EXPORTED, "EXPORTED" },
-	{ STV_SINGLETON, "SINGLETON" },
-	{ STV_ELIMINATE, "ELIMINATE" },
+	// { STV_EXPORTED, "EXPORTED" },
+	// { STV_SINGLETON, "SINGLETON" },
+	// { STV_ELIMINATE, "ELIMINATE" },
 	{ 0, NULL }
 };
 
@@ -728,6 +733,7 @@ check_gelf_shdr_udata(lua_State *L, int arg)
 	return luaL_checkudata(L, arg, ELF_SHDR_MT);
 }
 
+#ifdef CAPABILITIES
 static GElf_Cap *
 push_gelf_cap_udata(lua_State *L)
 {
@@ -741,13 +747,16 @@ push_gelf_cap_udata(lua_State *L)
 
 	return ud;
 }
+#endif // CAPABILITIES
 
+#ifdef CAPABILITIES
 static GElf_Cap *
 check_gelf_cap_udata(lua_State *L, int arg)
 {
 
-	return luaL_checkudata(L, arg, ELF_CAP_MT);
+    return luaL_checkudata(L, arg, ELF_CAP_MT);
 }
+#endif // CAPABILITIES
 
 static GElf_Dyn *
 push_gelf_dyn_udata(lua_State *L)
@@ -921,7 +930,7 @@ l_elf_checksum(lua_State *L)
 	if (checksum == 0) {
 		int err = elf_errno();
 
-		if (err != ELF_E_NONE)
+		if (err != 0)
 			return push_err_results(L, err, NULL);
 	}
 
@@ -1243,7 +1252,7 @@ l_gelf_ehdr_index(lua_State *L)
 				break;
 
 			lua_pushlstring(L,
-			    (const char *)ehdr->e_ident, ELF_NIDENT);
+			    (const char *)ehdr->e_ident, EI_NIDENT);
 			return 1;
 		case 'p':
 			isnum = key[2] == 'n';
@@ -1634,6 +1643,7 @@ l_gelf_arhdr_index(lua_State *L)
 	return 1;
 }
 
+#ifdef CAPABILITIES
 /* XXX Implement l_gelf_cap_newindex. */
 static int
 l_gelf_cap_index(lua_State *L)
@@ -1683,6 +1693,7 @@ l_gelf_cap_index(lua_State *L)
 	lua_pushinteger(L, val);
 	return 1;
 }
+#endif // CAPABILITIES
 
 /* XXX Implement l_gelf_dyn_newindex. */
 static int
@@ -1902,14 +1913,14 @@ l_gelf_sym_index(lua_State *L)
 			if (strcmp(key, "bind") != 0)
 				break;
 
-			push_constant(L, ELF_ST_BIND(sym->st_info),
+			push_constant(L, GELF_ST_BIND(sym->st_info),
 			    stb_constants);
 			return 1;
 		case 't':
 			if (strcmp(key, "type") != 0)
 				break;
 
-			push_constant(L, ELF_ST_TYPE(sym->st_info),
+			push_constant(L, GELF_ST_TYPE(sym->st_info),
 			    stt_constants);
 			return 1;
 		case 'n':
@@ -1956,7 +1967,7 @@ l_gelf_sym_index(lua_State *L)
 		if (strcmp(key, "visibility") != 0)
 			break;
 
-		push_constant(L, ELF_ST_VISIBILITY(sym->st_other),
+		push_constant(L, GELF_ST_VISIBILITY(sym->st_other),
 		    stv_constants);
 		return 1;
 	}
@@ -2012,7 +2023,7 @@ l_elf_getshstrndx(lua_State *L)
 	 * NOTE elf_getshstrndx(3) is deprecated, use
 	 * elf_getshdrstrndx(3) instead.
 	 */
-	if (elf_getshstrndx(ud->elf, &ndx) == 0)
+	if (elf_getshdrstrndx(ud->elf, &ndx) == 0)
 		return push_err_results(L, elf_errno(), NULL);
 
 	lua_pushinteger(L, ndx);
@@ -2347,7 +2358,7 @@ static int
 l_elf_phdr_iter(lua_State *L)
 {
 	struct udataElf *elf;
-	Elf_Phdr *phdr;
+	GElf_Phdr *phdr;
 	lua_Integer ndx;
 	size_t phnum;
 	int arg3, top;
@@ -2578,6 +2589,7 @@ l_elf_scn_data(lua_State *L)
 	return 2;
 }
 
+#ifdef CAPABILITIES
 static int
 l_elf_data_getcap(lua_State *L)
 {
@@ -2594,6 +2606,7 @@ l_elf_data_getcap(lua_State *L)
 
 	return 1;
 }
+#endif // CAPABILITIES
 
 static int
 l_elf_data_getdyn(lua_State *L)
@@ -2780,7 +2793,6 @@ static const luaL_Reg elftoolchain[] = {
 	{ "getphdr",       l_elf_getphdr },
 	{ "getshdr",       l_elf_scn_getshdr },
 	{ "getdata",       l_elf_scn_getdata },
-	{ "getcap",        l_elf_data_getcap },
 	{ "getdyn",        l_elf_data_getdyn },
 	{ "getmove",       l_elf_data_getmove },
 	{ "getrela",       l_elf_data_getrela },
@@ -2788,6 +2800,9 @@ static const luaL_Reg elftoolchain[] = {
 	{ "getsyminfo",    l_elf_data_getsyminfo },
 	{ "getsym",        l_elf_data_getsym },
 	{ "fields",        l_gelf_fields },
+#ifdef CAPABILITIES
+	{ "getcap",        l_elf_data_getcap },
+#endif // CAPABILITIES
 	{ NULL, NULL }
 };
 
@@ -2836,13 +2851,15 @@ static const luaL_Reg elf_data_mt[] = {
 
 static const luaL_Reg elf_data_index[] = {
 	{ "next",       l_elf_data_next },
-	{ "getcap",     l_elf_data_getcap },
 	{ "getdyn",     l_elf_data_getdyn },
 	{ "getmove",    l_elf_data_getmove },
 	{ "getrela",    l_elf_data_getrela },
 	{ "getrel",     l_elf_data_getrel },
 	{ "getsyminfo", l_elf_data_getsyminfo },
 	{ "getsym",     l_elf_data_getsym },
+#ifdef CAPABILITIES
+	{ "getcap",     l_elf_data_getcap },
+#endif // CAPABILITIES
 	{ NULL, NULL }
 };
 
@@ -2875,7 +2892,6 @@ luaopen_elftoolchain(lua_State *L)
 	register_index(L, elf_data_index);
 
 	register_gelf_udata(L, ELF_ARHDR_MT,   l_gelf_arhdr_index);
-	register_gelf_udata(L, ELF_CAP_MT,     l_gelf_cap_index);
 	register_gelf_udata(L, ELF_DYN_MT,     l_gelf_dyn_index);
 	register_gelf_udata(L, ELF_EHDR_MT,    l_gelf_ehdr_index);
 	register_gelf_udata(L, ELF_MOVE_MT,    l_gelf_move_index);
@@ -2886,11 +2902,19 @@ luaopen_elftoolchain(lua_State *L)
 	register_gelf_udata(L, ELF_SYMINFO_MT, l_gelf_syminfo_index);
 	register_gelf_udata(L, ELF_SYM_MT,     l_gelf_sym_index);
 
+#ifdef CAPABILITIES
+	register_gelf_udata(L, ELF_CAP_MT,     l_gelf_cap_index);
+#endif // CAPABILITIES
+
 	luaL_newlibtable(L, elftoolchain);
 
 	lua_createtable(L, 0, 0); /* upvalue */
 	register_fields(L, -1, ELF_ARHDR_MT,   arhdr_fields);
+
+#ifdef CAPABILITIES
 	register_fields(L, -1, ELF_CAP_MT,     cap_fields);
+#endif // CAPABILITIES
+
 	register_fields(L, -1, ELF_DYN_MT,     dyn_fields);
 	register_fields(L, -1, ELF_EHDR_MT,    ehdr_fields);
 	register_fields(L, -1, ELF_MOVE_MT,    move_fields);

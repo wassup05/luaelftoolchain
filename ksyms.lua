@@ -1,6 +1,7 @@
-local elf = require "elftoolchain"
+local elf = require("elftoolchain")
 
-local ksyms = assert(elf.begin("/dev/ksyms"))
+-- local ksyms = assert(elf.begin("/dev/ksyms"))
+local ksyms = assert(elf.begin("elftoolchain.so"))
 
 for scn in ksyms:sections("SYMTAB") do
 	local hdr = scn:getshdr()
