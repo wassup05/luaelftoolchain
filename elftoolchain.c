@@ -20,10 +20,6 @@
 #include <libelf.h>
 #include <gelf.h>
 
-#if defined(__FreeBSD__) || defined(__NetBSD__) || defined(__OpenBSD__) || defined(__DragonFly__) || defined(__bsdi__)
-    #define CAPABILITIES
-#endif
-
 #define MT_PREFIX "elftoolchain."
 #define ELF_MT       MT_PREFIX "Elf"
 #define ELF_ARHDR_MT MT_PREFIX "Elf_Arhdr"
@@ -733,7 +729,6 @@ check_gelf_shdr_udata(lua_State *L, int arg)
 	return luaL_checkudata(L, arg, ELF_SHDR_MT);
 }
 
-#ifdef CAPABILITIES
 static GElf_Cap *
 push_gelf_cap_udata(lua_State *L)
 {
@@ -747,16 +742,13 @@ push_gelf_cap_udata(lua_State *L)
 
 	return ud;
 }
-#endif // CAPABILITIES
 
-#ifdef CAPABILITIES
 static GElf_Cap *
 check_gelf_cap_udata(lua_State *L, int arg)
 {
 
     return luaL_checkudata(L, arg, ELF_CAP_MT);
 }
-#endif // CAPABILITIES
 
 static GElf_Dyn *
 push_gelf_dyn_udata(lua_State *L)
@@ -1643,7 +1635,6 @@ l_gelf_arhdr_index(lua_State *L)
 	return 1;
 }
 
-#ifdef CAPABILITIES
 /* XXX Implement l_gelf_cap_newindex. */
 static int
 l_gelf_cap_index(lua_State *L)
@@ -1693,7 +1684,6 @@ l_gelf_cap_index(lua_State *L)
 	lua_pushinteger(L, val);
 	return 1;
 }
-#endif // CAPABILITIES
 
 /* XXX Implement l_gelf_dyn_newindex. */
 static int
@@ -2589,7 +2579,6 @@ l_elf_scn_data(lua_State *L)
 	return 2;
 }
 
-#ifdef CAPABILITIES
 static int
 l_elf_data_getcap(lua_State *L)
 {
@@ -2606,7 +2595,6 @@ l_elf_data_getcap(lua_State *L)
 
 	return 1;
 }
-#endif // CAPABILITIES
 
 static int
 l_elf_data_getdyn(lua_State *L)
@@ -2800,9 +2788,7 @@ static const luaL_Reg elftoolchain[] = {
 	{ "getsyminfo",    l_elf_data_getsyminfo },
 	{ "getsym",        l_elf_data_getsym },
 	{ "fields",        l_gelf_fields },
-#ifdef CAPABILITIES
 	{ "getcap",        l_elf_data_getcap },
-#endif // CAPABILITIES
 	{ NULL, NULL }
 };
 
@@ -2857,9 +2843,7 @@ static const luaL_Reg elf_data_index[] = {
 	{ "getrel",     l_elf_data_getrel },
 	{ "getsyminfo", l_elf_data_getsyminfo },
 	{ "getsym",     l_elf_data_getsym },
-#ifdef CAPABILITIES
 	{ "getcap",     l_elf_data_getcap },
-#endif // CAPABILITIES
 	{ NULL, NULL }
 };
 
@@ -2902,18 +2886,14 @@ luaopen_elftoolchain(lua_State *L)
 	register_gelf_udata(L, ELF_SYMINFO_MT, l_gelf_syminfo_index);
 	register_gelf_udata(L, ELF_SYM_MT,     l_gelf_sym_index);
 
-#ifdef CAPABILITIES
 	register_gelf_udata(L, ELF_CAP_MT,     l_gelf_cap_index);
-#endif // CAPABILITIES
 
 	luaL_newlibtable(L, elftoolchain);
 
 	lua_createtable(L, 0, 0); /* upvalue */
 	register_fields(L, -1, ELF_ARHDR_MT,   arhdr_fields);
 
-#ifdef CAPABILITIES
 	register_fields(L, -1, ELF_CAP_MT,     cap_fields);
-#endif // CAPABILITIES
 
 	register_fields(L, -1, ELF_DYN_MT,     dyn_fields);
 	register_fields(L, -1, ELF_EHDR_MT,    ehdr_fields);
