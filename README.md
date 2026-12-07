@@ -4,15 +4,18 @@ Lua 5.5 bindings for the elftoolchain library.
 
 ## Quickstart
 
-Make sure you have `make`, `bmake` (BSD make) and a C compiler installed.
+### Requirements
 
-```terminal
+1. `make` and a C compiler.
+2. Make sure requirements in [INSTALL](./thirdparty/INSTALL) are installed to build elftoolchain.
+
+```bash
 # This builds the dependencies (using `bmake`)
 # and then the .so
-$ make
+make
 
 # After that you can run
-$ lua ksyms.lua
+lua ksyms.lua
 ```
 
 ## Notes
