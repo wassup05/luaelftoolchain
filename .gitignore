@@ -8,6 +8,8 @@ luac.out
 
 # Object files
 *.o
+*.d
+*.po
 *.os
 *.ko
 *.obj
