@@ -14,8 +14,8 @@ Lua 5.5 bindings for the elftoolchain library.
 # and then the .so
 make
 
-# After that you can run
-lua ksyms.lua
+# Make sure you run lua from the directory in which the shared object file resides.
+lua examples/<example>.lua <args>
 ```
 
 ## Notes
