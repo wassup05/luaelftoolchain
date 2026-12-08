@@ -1243,8 +1243,13 @@ l_gelf_ehdr_index(lua_State *L)
 			if (strcmp(key, "ident") != 0)
 				break;
 
-			lua_pushlstring(L,
-			    (const char *)ehdr->e_ident, EI_NIDENT);
+            lua_createtable(L, EI_NIDENT, 0);
+
+            for (int i = 0; i < EI_NIDENT; i++){
+                lua_pushinteger(L, ehdr->e_ident[i]);
+                lua_rawseti(L, -2, i + 1);
+            }
+
 			return 1;
 		case 'p':
 			isnum = key[2] == 'n';
